@@ -1,30 +1,18 @@
 import os
 import sqlite3
-from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Iterator
-
-DB_PATH = os.getenv("AUTH_DB_PATH", "users.db")
 
 
-@contextmanager
-def get_connection() -> Iterator[sqlite3.Connection]:
-    """Yield a SQLite connection with row dictionary access."""
-    conn = sqlite3.connect(DB_PATH)
+def _get_connection() -> sqlite3.Connection:
+    db_path = os.getenv("AUTH_DB_PATH", "users.db")
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
+    return conn
 
 
 def init_db() -> None:
-    """Create the portal_users table if it does not exist."""
-    with get_connection() as conn:
+    """Create the portal_users table if it does not already exist."""
+    with _get_connection() as conn:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS portal_users (
@@ -39,15 +27,10 @@ def init_db() -> None:
         )
 
 
-def create_user(
-    full_name: str,
-    email: str,
-    password_hash: str,
-    role: str,
-) -> dict:
-    """Insert a new user record and return the created user dictionary."""
+def create_user(full_name: str, email: str, password_hash: str, role: str) -> dict:
+    """Insert a new user and return the saved user record."""
     created_at = datetime.now(timezone.utc).isoformat()
-    with get_connection() as conn:
+    with _get_connection() as conn:
         cursor = conn.execute(
             """
             INSERT INTO portal_users (full_name, email, password_hash, role, created_at)
@@ -66,8 +49,8 @@ def create_user(
 
 
 def get_user_by_email(email: str) -> dict | None:
-    """Fetch a user record including password hash by email."""
-    with get_connection() as conn:
+    """Find a user by email (includes password_hash for login check)."""
+    with _get_connection() as conn:
         row = conn.execute(
             """
             SELECT id, full_name, email, password_hash, role, created_at
@@ -80,8 +63,8 @@ def get_user_by_email(email: str) -> dict | None:
 
 
 def get_user_by_id(user_id: int) -> dict | None:
-    """Fetch public user fields by primary key ID."""
-    with get_connection() as conn:
+    """Find public user details by user ID."""
+    with _get_connection() as conn:
         row = conn.execute(
             """
             SELECT id, full_name, email, role, created_at

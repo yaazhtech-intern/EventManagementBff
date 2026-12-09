@@ -3,13 +3,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def _normalize_email(value: str) -> str:
+def clean_email(value: str) -> str:
     email = value.strip().lower()
-    if not EMAIL_PATTERN.match(email):
-        raise ValueError("Invalid email address format")
+    if not EMAIL_REGEX.match(email):
+        raise ValueError("Invalid email address")
     return email
 
 
@@ -22,15 +22,15 @@ class SignUpRequest(BaseModel):
     @field_validator("full_name")
     @classmethod
     def validate_full_name(cls, value: str) -> str:
-        cleaned = value.strip()
-        if len(cleaned) < 2:
+        name = value.strip()
+        if len(name) < 2:
             raise ValueError("Full name must be at least 2 characters")
-        return cleaned
+        return name
 
     @field_validator("email")
     @classmethod
     def validate_email(cls, value: str) -> str:
-        return _normalize_email(value)
+        return clean_email(value)
 
 
 class SignInRequest(BaseModel):
@@ -40,7 +40,7 @@ class SignInRequest(BaseModel):
     @field_validator("email")
     @classmethod
     def validate_email(cls, value: str) -> str:
-        return _normalize_email(value)
+        return clean_email(value)
 
 
 class UserResponse(BaseModel):
