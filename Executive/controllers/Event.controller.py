@@ -1,4 +1,4 @@
-from datetime import date as DateType
+import datetime
 from typing import Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -28,7 +28,7 @@ router = APIRouter(tags=["Executive & Events"])
 def get_events(
     category: Optional[str] = Query(default=None, description="Filter by event category (e.g. Music, Tech)"),
     day: Optional[int] = Query(default=None, ge=1, description="Filter by fest day number (1, 2, 3)"),
-    date: Optional[DateType] = Query(default=None, description="Filter by event date (YYYY-MM-DD)"),
+    date: Optional[datetime.date] = Query(default=None, description="Filter by event date (YYYY-MM-DD)"),
     search: Optional[str] = Query(default=None, description="Search in name, venue, category, or description"),
     sort: Literal["time", "price", "seats"] = Query(default="time", description="Sort order"),
 ):
@@ -70,7 +70,7 @@ def executive_summary():
 def executive_get_events(
     category: Optional[str] = Query(default=None),
     day: Optional[int] = Query(default=None, ge=1),
-    date: Optional[DateType] = Query(default=None),
+    date: Optional[datetime.date] = Query(default=None),
     search: Optional[str] = Query(default=None),
     sort: Literal["time", "price", "seats"] = Query(default="time"),
 ):
