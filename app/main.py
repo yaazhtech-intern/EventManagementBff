@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from .controllers.controller import router
+from .controllers.usercontroller import router
 
 app = FastAPI()
 
